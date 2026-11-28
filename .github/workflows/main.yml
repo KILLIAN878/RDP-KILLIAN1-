@@ -1,0 +1,35 @@
+yaml
+name: Cloud PC Setup
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Installer Tailscale
+        run: |
+          Invoke-WebRequest -Uri "https://tailscale.com" -OutFile "tailscale.exe"
+          Start-Process -FilePath ".\tailscale.exe" -ArgumentList "/quiet" -Wait
+
+      - name: Connecter Tailscale
+        run: |
+          & "C:\Program Files\Tailscale\tailscale.exe" up --authkey=${{ secrets.TAILSCALE_AUTHKEY }} --unattended
+
+      - name: Activer le Bureau à distance (RDP) et créer un utilisateur
+        run: |
+          net user CloudAdmin "MotDePasseFort123!" /add
+          net localgroup Administrators CloudAdmin /add
+          Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -name "fDenyTSConnections" -value 0
+          Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+
+      - name: Afficher l'adresse IP Tailscale
+        run: |
+          & "C:\Program Files\Tailscale\tailscale.exe" ip -4
+
+      - name: Maintenir la session active (6 heures max)
+        run: |
+          Start-Sleep -Seconds 21500
