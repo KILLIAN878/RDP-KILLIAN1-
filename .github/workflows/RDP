@@ -10,10 +10,14 @@ jobs:
     timeout-minutes: 360
 
     steps:
-      - name: Installer Tailscale
-        run: |
-          Invoke-WebRequest -Uri "https://tailscale.com" -OutFile "tailscale.exe"
-          Start-Process -FilePath ".\tailscale.exe" -ArgumentList "/quiet" -Wait
+      
+       - name: Installer Tailscale
+  run: |
+    Invoke-WebRequest -Uri "https://pkgs.tailscale.com/stable/tailscale-setup-latest-amd64.msi" -OutFile "tailscale.msi"
+    Start-Process msiexec.exe -ArgumentList "/i tailscale.msi /quiet /norestart" -Wait
+ 
+          
+          
 
       - name: Connecter Tailscale
         run: |
